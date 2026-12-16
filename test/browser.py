@@ -1,0 +1,59 @@
+"""Optional browser smoke test. Run npm run build first. Use --live to spend only Testnet XLM."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import urllib.request
+from playwright.sync_api import sync_playwright, expect
+
+live = '--live' in sys.argv
+port = os.environ.get('PORT', '4173')
+url = 'http://127.0.0.1:' + port + '/'
+server = None
+try:
+    if live:
+        server = subprocess.Popen(['node', 'src/server.ts'])
+        for _ in range(50):
+            if server.poll() is not None:
+                raise RuntimeError('Local demo server failed to start')
+            try:
+                urllib.request.urlopen(url, timeout=2).close()
+                break
+            except OSError:
+                time.sleep(0.2)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.environ.get('CHROME_BIN'))
+        for width in ([1300] if live else [1300, 390, 320]):
+            errors = []
+            page = browser.new_page(viewport={'width':width, 'height':950})
+            page.on('pageerror', lambda err: errors.append(str(err)))
+            page.goto(url if live else Path('dist/index.html').resolve().as_uri())
+            expect(page.locator('h2')).to_have_text('Worker A stopped')
+            if live:
+                page.get_by_role('button',name='Live run').click()
+                expect(page.locator('h2')).to_have_text('Prepare a payout batch')
+            stages = ['Three jobs ready', 'Worker A stopped'] if live else []
+            for title in stages + ['Batch recovered', 'No duplicate transfer', 'Changed terms rejected']:
+                page.locator('button.primary').click()
+                page.wait_for_function("""goal => document.querySelector('h2').textContent === goal ||
+                     document.querySelector('[role=alert]') !== null""", arg=title, timeout=180000)
+                if page.locator('[role=alert]').count():
+                    raise AssertionError(page.locator('[role=alert]').inner_text())
+                assert page.evaluate('document.documentElement.scrollWidth') <= width
+                print(width, title, page.locator('.stats strong').all_inner_texts(), flush=True)
+            expect(page.locator('.details')).to_contain_text('0 XLM moved')
+            page.locator('.row').first.click()
+            expect(page.locator('.details')).to_contain_text('#41')
+            with page.expect_download() as download:
+                page.get_by_role('button',name='Evidence JSON').click()
+            assert download.value.suggested_filename == 'retryproof-run.json'
+            page.locator('button.primary').click()
+            expect(page.locator('h2')).to_have_text('Prepare a payout batch' if live else 'Three jobs ready')
+            assert not errors, errors
+            page.close()
+        browser.close()
+finally:
+    if server:
+        server.terminate()
+        server.wait()
