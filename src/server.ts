@@ -25,7 +25,7 @@ createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'nonce-" +
+    "default-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org; style-src 'self' 'unsafe-inline'; script-src 'nonce-" +
       nonce +
       "'; font-src 'self' data:; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
   );

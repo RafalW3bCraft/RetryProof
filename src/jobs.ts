@@ -1,8 +1,10 @@
-import { StrKey } from '@stellar/stellar-sdk';
-import { randomBytes } from 'node:crypto';
+import { StrKey } from '@stellar/stellar-sdk/base';
 export type Job = { id: string; recipient: string; amount: string };
 export const header = 'payout_id,recipient,amount_xlm';
-export const makeId = () => randomBytes(32).toString('hex');
+export const makeId = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
+    b.toString(16).padStart(2, '0'),
+  ).join('');
 export function stroops(s: string) {
   if (!/^(0|[1-9]\d{0,11})(\.\d{1,7})?$/.test(s))
     throw new Error('Use a positive XLM amount with at most seven decimal places');
