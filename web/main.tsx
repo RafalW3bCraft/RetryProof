@@ -147,7 +147,7 @@ function App() {
   }, [state?.working]);
   async function command(action: string) {
     setBusy(action);
-    if (action === 'verify') setVerified('');
+    setVerified('');
     setError('');
     try {
       const response = await fetch('/' + action, {
@@ -156,8 +156,17 @@ function App() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
-      if (action === 'verify')
-        setVerified('Live receipts match · ' + data.count + '/4 transactions in RPC history');
+      if (action === 'verify-saved')
+        setVerified(
+          'Saved evidence matches · Seven signed envelopes and all four payment calls checked offline. No live ledger queries.',
+        );
+      else if (action === 'verify' || action === 'verify-current')
+        setVerified(
+          (action === 'verify-current' ? 'Current run' : 'Recorded run') +
+            ' · Live receipts match · ' +
+            data.count +
+            '/4 transactions in RPC history',
+        );
       else {
         update(data);
         select(1);
@@ -180,6 +189,7 @@ function App() {
   }
   const mode = (on: boolean) => {
     setError('');
+    setVerified('');
     setLive(on);
     select(1);
   };
@@ -243,6 +253,19 @@ function App() {
                 : 'Recorded Testnet run · ' +
                   new Date(example.setup.at).toUTCString().slice(5, 16) +
                   ' · Read-only playback'}
+              {!live && (
+                <>
+                  {' · '}
+                  <a
+                    href="https://rafalw3bcraft.github.io/RetryProof/watch.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: 'underline', color: '#007562' }}
+                  >
+                    Watch narrated demo
+                  </a>
+                </>
+              )}
             </p>
           </div>
           <div className="modes">
@@ -504,9 +527,27 @@ function App() {
             </a>
           )}
           {!standalone && !live && (
-            <button className="link" disabled={!state || waiting} onClick={() => command('verify')}>
+            <button
+              className="link"
+              disabled={!state || waiting}
+              onClick={() => command('verify-saved')}
+            >
+              <FileText />
+              {busy === 'verify-saved' ? 'Checking…' : 'Check saved evidence'}
+            </button>
+          )}
+          {!standalone && (!live || (phase === 5 && !state?.failure)) && (
+            <button
+              className="link"
+              disabled={!state || waiting}
+              onClick={() => command(live ? 'verify-current' : 'verify')}
+            >
               <ShieldCheck />
-              {busy === 'verify' ? 'Verifying…' : 'Verify on Testnet'}
+              {busy === 'verify' || busy === 'verify-current'
+                ? 'Verifying…'
+                : live
+                  ? 'Verify this run'
+                  : 'Verify on Testnet'}
             </button>
           )}
           <button
@@ -518,7 +559,7 @@ function App() {
             Evidence JSON
           </button>
         </div>
-        {verified && !live && (
+        {verified && (
           <div className="verify" role="status">
             {verified}
           </div>
