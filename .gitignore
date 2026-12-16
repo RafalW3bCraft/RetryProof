@@ -1,0 +1,7 @@
+node_modules/
+dist/
+contract/target/
+contract/test_snapshots/
+.retryproof/
+.env*
+*.log
