@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetryProof · Did payment #42 go through?</title>
+<meta name="description" content="See a fresh retry on Stellar Testnet return the original receipt without a second transfer.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#132e34;font:17px/1.5 system-ui,sans-serif}main{width:min(1100px,92%);margin:auto;padding:28px 0 50px}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{font-weight:750;color:#095744}header span{font-size:14px}
+h1{font-size:clamp(27px,4vw,39px);letter-spacing:-.04em;margin:22px 0 2px;line-height:1.15}
+p{color:#455d61;margin:10px 0 18px}a{font-weight:650;color:#006451;text-underline-offset:4px}video{display:block;width:100%;aspect-ratio:16/9;background:#083833;border-radius:15px}nav{justify-content:flex-start;margin:20px 0}nav a:first-child{background:#0b4039;color:white;border-radius:10px;padding:10px 18px;text-decoration:none}summary{cursor:pointer;font-weight:600}details{border-top:1px solid #cfddda;padding:16px 0}
+</style>
+<main>
+<header>RetryProof <span>Stellar Testnet · Recorded run · 57 seconds</span></header>
+<h1>Did payment #42 go through?</h1>
+<p>Watch a replacement worker recover three payouts after a staged interruption. The transfers and the signed retry ran on Testnet.</p>
+<video controls playsinline preload="metadata" poster="preview.jpg" aria-label="RetryProof narrated walkthrough">
+<source src="RetryProof-Narrated.mp4" type="video/mp4">
+<track kind="captions" label="English" srclang="en" src="captions.vtt">
+</video>
+<nav><a href="./">Try the interactive replay →</a><a href="https://github.com/RafalW3bCraft/RetryProof">Source and live instructions</a><a href="RetryProof-Narrated.mp4" download>Download MP4</a></nav>
+<details><summary>Transcript</summary>
+<p>Did payment forty-two go through? On Stellar Testnet, we stop a payout worker just after it sends twenty lumens.</p>
+<p>RetryProof saves a receipt in the same Soroban transaction that moves the money. Each payment has a stable ID.</p>
+<p>With just the original spreadsheet and payer, the next worker finds two receipts. Only payment forty-three is left.</p>
+<p>Now we deliberately sign a new transaction for forty-two. There's a network fee, but the recipient gets zero extra lumens.</p>
+<p>Look at the two transaction hashes. They're different, yet both calls return the same receipt. Only one moved funds.</p>
+<p>What if we change the amount, or swap the recipient? The contract rejects both attempts in simulation.</p>
+<p>Three contributors. Sixty lumens. No duplicate payout. Run the demo locally to verify all four transactions, or try a fresh batch.</p>
+</details>
+</main>
+</html>
