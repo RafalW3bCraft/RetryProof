@@ -30,8 +30,14 @@ try:
             page.on('pageerror', lambda err: errors.append(str(err)))
             page.goto(url if live else Path('dist/index.html').resolve().as_uri())
             expect(page.locator('h2')).to_have_text('Worker A stopped')
+            expect(page.get_by_role('link', name='Watch narrated demo')).to_have_attribute(
+                'href', 'https://rafalw3bcraft.github.io/RetryProof/watch.html')
             if live:
+                page.get_by_role('button', name='Check saved evidence').click()
+                expect(page.locator('.verify')).to_contain_text('checked offline', timeout=15000)
                 page.get_by_role('button',name='Live run').click()
+                expect(page.locator('.verify')).to_have_count(0)
+                expect(page.get_by_role('button', name='Verify this run')).to_have_count(0)
                 expect(page.locator('h2')).to_have_text('Prepare a payout batch')
             stages = ['Three jobs ready', 'Worker A stopped'] if live else []
             for title in stages + ['Batch recovered', 'No duplicate transfer', 'Changed terms rejected']:
@@ -43,6 +49,13 @@ try:
                 assert page.evaluate('document.documentElement.scrollWidth') <= width
                 print(width, title, page.locator('.stats strong').all_inner_texts(), flush=True)
             expect(page.locator('.details')).to_contain_text('0 XLM moved')
+            if live:
+                page.get_by_role('button', name='Verify this run').click()
+                page.locator('.verify, [role=alert]').first.wait_for(state='visible', timeout=240000)
+                if page.locator('[role=alert]').count():
+                    raise AssertionError(page.locator('[role=alert]').inner_text())
+                expect(page.locator('.verify')).to_contain_text('Current run · Live receipts match · 4/4')
+                print('Verified current run', flush=True)
             page.locator('.row').first.click()
             expect(page.locator('.details')).to_contain_text('#41')
             with page.expect_download() as download:
