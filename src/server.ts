@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { Keypair } from '@stellar/stellar-sdk';
 import { funded } from './network.ts';
 import { deployment, setup, stage, type Run } from './demo.ts';
-import { verify } from './verify.ts';
+import { verify, verifySaved } from './verify.ts';
 
 const port = Number(process.env.PORT || 4173);
 const host = '127.0.0.1:' + port;
@@ -56,10 +56,15 @@ createServer(async (req, res) => {
     session = randomUUID();
     return send(200, state());
   }
-  if (action !== 'verify' && (action !== steps[position] || position >= steps.length || failure))
+  const checking = action === 'verify' || action === 'verify-saved' || action === 'verify-current';
+  if (action === 'verify-current' && (position !== steps.length || !active || failure))
+    return send(409, { error: 'Complete the current Testnet session before verifying it.' });
+  if (!checking && (action !== steps[position] || position >= steps.length || failure))
     return send(409, { error: 'Step unavailable. Refresh to inspect state.' });
   working = true;
   try {
+    if (action === 'verify-saved') return send(200, { count: verifySaved() });
+    if (action === 'verify-current') return send(200, { count: await verify(active!) });
     if (action === 'verify') {
       const count = await verify(JSON.parse(readFileSync('evidence/run.json', 'utf8')));
       return send(200, { count });
@@ -76,7 +81,7 @@ createServer(async (req, res) => {
     send(200, state());
   } catch (e) {
     const error = String((e as Error).message).slice(0, 750);
-    if (action !== 'verify') failure = error;
+    if (!checking) failure = error;
     console.error(error);
     send(502, { error });
   } finally {
