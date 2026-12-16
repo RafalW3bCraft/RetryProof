@@ -1,0 +1,21 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "contract": "CDVJZ7FOSKQ6MXVZRVDOOPN2HGC7ZLLEE53GWCOUJBUQKCMFYBEMWB3Q",
+  "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasm": "331b2a43671b86616a446ec0436dc191be583ddadff0ff4c6690605823644736",
+  "deployer": "GAWR5T3EZ2JDNSGWROZ7TP4RO6WDCYVCYMXVSGI2IPS3R2LZ7IFDKHLG",
+  "upload": {
+    "hash": "a4166dd31baddc92178e439076f970f82c5717d20758122d46addfe61afdae96",
+    "ledger": 6280408,
+    "at": "2026-12-16T12:54:54.000Z",
+    "fee": "13987584",
+    "events": []
+  },
+  "create": {
+    "hash": "8217ae03ae7aa62c52b8f801abcf0d14109b823cff6a9d6ca233a4d62c0a95e0",
+    "ledger": 6280409,
+    "at": "2026-12-16T12:54:59.000Z",
+    "fee": "102133111",
+    "events": []
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "contract": "CDVJZ7FOSKQ6MXVZRVDOOPN2HGC7ZLLEE53GWCOUJBUQKCMFYBEMWB3Q",
+  "payer": "GAVOJH3L4RCBQT7NKR6K5MHY7K4KGKB6RWM4RH4BUPWB37CHGYEFQWX3",
+  "jobs": [
+    {
+      "recipient": "GA3HCCXFT7OWGJUGSABBPNF6CQIXYULHYYGZ37JSRKML3MXOJX65I6GG",
+      "id": "c62afc37bd47904440e0f4dba8f2a4a104b01617ea3054d14a74560eb076a004",
+      "amount": "100000000"
+    },
+    {
+      "recipient": "GDZ2RG7NHT2WZWHJFUS2P3OS23MQXRMLANKDW2CUOU62XXIKAF2R64AB",
+      "id": "044f11a00e46f64fdfdd0d0fb3b2fa4ce935b7977e1f110c2708756953c48086",
+      "amount": "200000000"
+    },
+    {
+      "recipient": "GBCPL2ZDU6SFDZIKKO3DEPD2MQRNOZMRRLGPT2ZCQXVCZQUMKNJDDOTC",
+      "id": "9c29702f969e533be17f95dcfb6f697aebb4c4f094d441151e9ad8a4c121a10d",
+      "amount": "300000000"
+    }
+  ],
+  "start": [
+    "50000000",
+    "50000000",
+    "50000000"
+  ],
+  "setup": {
+    "hash": "550d29557081c4cfaa16dfc9a60a301051d86ac43146d68cbf088d63a7350699",
+    "ledger": 6280470,
+    "at": "2026-12-16T13:00:04.000Z",
+    "fee": "300",
+    "events": [
+      "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC/transfer",
+      "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC/transfer",
+      "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC/transfer"
+    ]
+  },
+  "first": [
+    {
+      "i": 0,
+      "status": "paid",
+      "receipt": {
+        "amount": "100000000",
+        "recipient": "GA3HCCXFT7OWGJUGSABBPNF6CQIXYULHYYGZ37JSRKML3MXOJX65I6GG",
+        "ledger": 6280476
+      },
+      "proof": {
+        "hash": "5b97837078368c3299026af42fec8a801f343aaa6f557ed36d5afbfa44fd3626",
+        "ledger": 6280476,
+        "at": "2026-12-16T13:00:34.000Z",
+        "fee": "1065224",
+        "events": [
+          "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC/transfer",
+          "CDVJZ7FOSKQ6MXVZRVDOOPN2HGC7ZLLEE53GWCOUJBUQKCMFYBEMWB3Q/paid"
+        ]
+      }
+    },
+    {
+      "i": 1,
+      "status": "paid",
+      "receipt": {
+        "amount": "200000000",
+        "recipient": "GDZ2RG7NHT2WZWHJFUS2P3OS23MQXRMLANKDW2CUOU62XXIKAF2R64AB",
+        "ledger": 6280477
+      },
+      "proof": {
+        "hash": "af2c6560ae75f682920e3c4a5a87e08111269999a47886735c85945f7318869a",
+        "ledger": 6280477,
+        "at": "2026-12-16T13:00:39.000Z",
+        "fee": "1065224",
+        "events": [
+          "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC/transfer",
+          "CDVJZ7FOSKQ6MXVZRVDOOPN2HGC7ZLLEE53GWCOUJBUQKCMFYBEMWB3Q/paid"
+        ]
+      }
+    }
+  ],
+  "resumed": [
+    {
+      "i": 0,
+      "status": "recovered",
+      "receipt": {
+        "amount": "100000000",
+        "recipient": "GA3HCCXFT7OWGJUGSABBPNF6CQIXYULHYYGZ37JSRKML3MXOJX65I6GG",
+        "ledger": 6280476
+      }
+    },
+    {
+      "i": 1,
+      "status": "recovered",
+      "receipt": {
+        "amount": "200000000",
+        "recipient": "GDZ2RG7NHT2WZWHJFUS2P3OS23MQXRMLANKDW2CUOU62XXIKAF2R64AB",
+        "ledger": 6280477
+      }
+    },
+    {
+      "i": 2,
+      "status": "paid",
+      "receipt": {
+        "amount": "300000000",
+        "recipient": "GBCPL2ZDU6SFDZIKKO3DEPD2MQRNOZMRRLGPT2ZCQXVCZQUMKNJDDOTC",
+        "ledger": 6280483
+      },
+      "proof": {
+        "hash": "fdfe49316ea5578a31cfeb4aff6300b81fb69ef7bdca8884a59a6e5b8200a211",
+        "ledger": 6280483,
+        "at": "2026-12-16T13:01:09.000Z",
+        "fee": "1065224",
+        "events": [
+          "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC/transfer",
+          "CDVJZ7FOSKQ6MXVZRVDOOPN2HGC7ZLLEE53GWCOUJBUQKCMFYBEMWB3Q/paid"
+        ]
+      }
+    }
+  ],
+  "afterStop": [
+    "150000000",
+    "250000000",
+    "50000000"
+  ],
+  "afterResume": [
+    "150000000",
+    "250000000",
+    "350000000"
+  ],
+  "afterReplay": [
+    "150000000",
+    "250000000",
+    "350000000"
+  ],
+  "afterConflict": [
+    "150000000",
+    "250000000",
+    "350000000"
+  ],
+  "replay": {
+    "status": "replayed",
+    "receipt": {
+      "amount": "200000000",
+      "recipient": "GDZ2RG7NHT2WZWHJFUS2P3OS23MQXRMLANKDW2CUOU62XXIKAF2R64AB",
+      "ledger": 6280477
+    },
+    "proof": {
+      "hash": "e08a607f5d5c7aceaaf9abaefedb2728e38a93fcbbae056ac4e28a6aec3dd1a0",
+      "ledger": 6280485,
+      "at": "2026-12-16T13:01:19.000Z",
+      "fee": "3039",
+      "events": []
+    }
+  },
+  "conflict": "Simulation rejected · Contract #3",
+  "recipientConflict": "Simulation rejected · Contract #3"
+}
