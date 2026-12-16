@@ -20,10 +20,11 @@ import {
   WifiOff,
 } from 'lucide-react';
 import example from '../evidence/run.json';
-import deployment from '../evidence/deployment.json';
+import deployment from '../evidence/deployment.json' with { type: 'json' };
 import type { Run } from '../src/demo.ts';
 import type { TxProof } from '../src/network.ts';
 import './style.css';
+import { ReceiptCheck } from './ReceiptCheck.tsx';
 
 const standalone = location.protocol === 'file:' || location.hostname !== '127.0.0.1';
 const steps = ['Setup', 'Interruption', 'Recovery', 'Replay', 'Conflict'];
@@ -117,6 +118,7 @@ function App() {
     [error, setError] = useState(''),
     [verified, setVerified] = useState('');
   const [help, setHelp] = useState(false);
+  const [inspect, setInspect] = useState(false);
   const phase = live ? (state?.position ?? 0) : pos;
   const run: Run | undefined = live ? state?.run : (example as Run);
   const jobs = run?.jobs ?? [];
@@ -190,6 +192,7 @@ function App() {
   const mode = (on: boolean) => {
     setError('');
     setVerified('');
+    setInspect(false);
     setLive(on);
     select(1);
   };
@@ -246,13 +249,15 @@ function App() {
         )}
         <div className="heading">
           <div>
-            <h1>Payout recovery</h1>
+            <h1>{inspect ? 'Check payout receipts' : 'Payout recovery'}</h1>
             <p>
-              {live
-                ? 'Live Testnet session · Ephemeral demo accounts'
-                : 'Recorded Testnet run · ' +
-                  new Date(example.setup.at).toUTCString().slice(5, 16) +
-                  ' · Read-only playback'}
+              {inspect
+                ? 'Read-only · Live Stellar Testnet data'
+                : live
+                  ? 'Live Testnet session · Ephemeral demo accounts'
+                  : 'Recorded Testnet run · ' +
+                    new Date(example.setup.at).toUTCString().slice(5, 16) +
+                    ' · Read-only playback'}
               {!live && (
                 <>
                   {' · '}
@@ -271,11 +276,22 @@ function App() {
           <div className="modes">
             <button
               disabled={waiting}
-              className={!live ? 'active' : ''}
+              className={!live && !inspect ? 'active' : ''}
               onClick={() => mode(false)}
             >
               <Play />
               Recorded run
+            </button>
+            <button
+              disabled={waiting}
+              className={inspect ? 'active' : ''}
+              onClick={() => {
+                mode(false);
+                setInspect(true);
+              }}
+            >
+              <ShieldCheck />
+              Check CSV
             </button>
             {standalone ? (
               <button onClick={() => setHelp(!help)}>
@@ -294,275 +310,285 @@ function App() {
             )}
           </div>
         </div>
-        {message && (
-          <div role="alert">
-            <WifiOff />
-            {message}
-            {live && state?.failure && (
-              <button onClick={() => command('reset')}>Discard session</button>
+        {inspect ? (
+          <ReceiptCheck download={download} />
+        ) : (
+          <>
+            {message && (
+              <div role="alert">
+                <WifiOff />
+                {message}
+                {live && state?.failure && (
+                  <button onClick={() => command('reset')}>Discard session</button>
+                )}
+              </div>
             )}
-          </div>
-        )}
-        <section className="panel dark">
-          <div className="track">
-            {steps.map((s, i) => (
-              <button
-                key={s}
-                disabled={live || waiting}
-                onClick={() => {
-                  setPos(i + 1);
-                  select(1);
-                }}
-                className={phase === i + 1 ? 'now' : phase > i + 1 ? 'done' : ''}
+            <section className="panel dark">
+              <div className="track">
+                {steps.map((s, i) => (
+                  <button
+                    key={s}
+                    disabled={live || waiting}
+                    onClick={() => {
+                      setPos(i + 1);
+                      select(1);
+                    }}
+                    className={phase === i + 1 ? 'now' : phase > i + 1 ? 'done' : ''}
+                  >
+                    <span>{phase > i + 1 ? <Check /> : i + 1}</span>
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <div className="hero">
+                <div className={'signal ' + (phase === 2 ? 'amber' : '')}>
+                  {phase === 2 ? <Unplug /> : phase < 2 ? <FileText /> : <ShieldCheck />}
+                </div>
+                <div>
+                  <h2>{titles[phase]}</h2>
+                  <p role="status">
+                    {waiting && live
+                      ? [
+                          'Funding a temporary Testnet payer and creating three accounts…',
+                          'Sending #41 and #42, then stopping worker A…',
+                          'Worker B is checking receipts and sending the remaining payment…',
+                          'Submitting a fresh transaction and checking all three balances…',
+                          'Simulating an amount change and a recipient change…',
+                        ][phase] || 'Checking Testnet…'
+                      : notes[phase]}
+                  </p>
+                </div>
+                <button
+                  className="primary"
+                  disabled={waiting || !!(live && state?.failure)}
+                  onClick={advance}
+                >
+                  {waiting ? (
+                    <>
+                      <LoaderCircle className="spin" />
+                      Working…
+                    </>
+                  ) : phase === 5 ? (
+                    <>
+                      <RotateCcw />
+                      {live ? 'New session' : 'Restart playback'}
+                    </>
+                  ) : (
+                    <>
+                      {labels[phase]}
+                      <ArrowRight />
+                    </>
+                  )}
+                </button>
+              </div>
+            </section>
+            <div className="stats">
+              <div>
+                <small>Recipient credits</small>
+                <strong>
+                  {fmt(total)} <em>/ 60 XLM</em>
+                </strong>
+                <div className="progress">
+                  <i style={{ width: (total / 60) * 100 + '%' }} />
+                </div>
+              </div>
+              <div>
+                <small>Transfers settled</small>
+                <strong>
+                  {paid} <em>/ 3</em>
+                </strong>
+                <p>
+                  {phase === 2
+                    ? 'One reply missing'
+                    : phase >= 3
+                      ? 'All jobs credited'
+                      : 'Waiting for worker A'}
+                </p>
+              </div>
+              <div>
+                <small>Duplicate credits</small>
+                <strong className="green">
+                  {fmt(credits.reduce((n, v, i) => n + Math.max(v - unit(jobs[i].amount), 0), 0))}{' '}
+                  <em>XLM</em>
+                </strong>
+                <p>{phase >= 4 ? 'Replay checked' : 'Across this batch'}</p>
+              </div>
+              <div>
+                <small>Payout fees</small>
+                <strong>
+                  {fmt(unit(String(fees)))} <em>XLM</em>
+                </strong>
+                <p>Excludes setup</p>
+              </div>
+            </div>
+            <div className="columns">
+              <div className="panel batch">
+                <div className="title">
+                  <h3>Contributor payouts</h3>
+                  <button
+                    className="link"
+                    disabled={!run}
+                    onClick={() =>
+                      download(
+                        [
+                          'payout_id,recipient,amount_xlm',
+                          ...jobs.map((j) => [j.id, j.recipient, unit(j.amount)].join(',')),
+                        ].join('\n') + '\n',
+                        'jobs.csv',
+                      )
+                    }
+                  >
+                    <Download />
+                    CSV
+                  </button>
+                </div>
+                <div className="table">
+                  <div className="line head">
+                    <small>Job / recipient</small>
+                    <small>Owed</small>
+                    <small>Worker status</small>
+                    <small>Credited</small>
+                  </div>
+                  {jobs.map((j, i) => {
+                    const status =
+                      phase < 2
+                        ? 'Queued'
+                        : phase === 2
+                          ? ['Confirmed', 'Unknown', 'Queued'][i]
+                          : i < 2
+                            ? 'Recovered'
+                            : 'Confirmed';
+                    return (
+                      <button
+                        key={j.id}
+                        className={'line row ' + (selected === i ? 'chosen' : '')}
+                        onClick={() => select(i)}
+                        aria-pressed={selected === i}
+                      >
+                        <div className="job">
+                          <b>#{41 + i}</b>
+                          <code>{shrink(j.recipient)}</code>
+                        </div>
+                        <b>
+                          {unit(j.amount)} <em>XLM</em>
+                        </b>
+                        <span className={'badge ' + status}>
+                          {status === 'Unknown' ? (
+                            <TriangleAlert />
+                          ) : status === 'Queued' ? (
+                            <Pause />
+                          ) : (
+                            <CircleCheck />
+                          )}
+                          {status}
+                        </span>
+                        <b>
+                          {credits[i] ?? 0} <em>XLM</em>
+                        </b>
+                      </button>
+                    );
+                  })}
+                  {!run && (
+                    <p className="empty">Start a live run to generate the three payout IDs.</p>
+                  )}
+                </div>
+                <p className="hint">
+                  {phase === 2
+                    ? 'The demo recorded #42 settling. Worker A stopped before passing along its confirmation.'
+                    : 'Select a job to inspect its receipt and transaction evidence.'}
+                </p>
+              </div>
+              <div className="panel details">
+                <div className="title">
+                  <h3>Receipt {job ? '#' + (41 + selected) : ''}</h3>
+                  <FileText />
+                </div>
+                {job ? (
+                  <>
+                    <Code name="Payout ID" value={job.id} />
+                    <Code name="Recipient" value={job.recipient} />
+                    {proof ? (
+                      <Tx tx={proof} name="Original transfer" />
+                    ) : (
+                      <p className="hint">No settlement yet</p>
+                    )}
+                    {phase >= 4 && selected === 1 && run?.replay?.proof && (
+                      <Tx tx={run.replay.proof} name="Replay · 0 XLM moved" />
+                    )}
+                    {phase === 5 && selected === 1 && (
+                      <p className="conflict">
+                        Amount and recipient changes rejected in simulation.
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="empty">No job selected</p>
+                )}
+              </div>
+            </div>
+            <div className="footer">
+              <a
+                href="https://github.com/RafalW3bCraft/RetryProof#how-to-run"
+                target="_blank"
+                rel="noreferrer"
               >
-                <span>{phase > i + 1 ? <Check /> : i + 1}</span>
-                {s}
-              </button>
-            ))}
-          </div>
-          <div className="hero">
-            <div className={'signal ' + (phase === 2 ? 'amber' : '')}>
-              {phase === 2 ? <Unplug /> : phase < 2 ? <FileText /> : <ShieldCheck />}
-            </div>
-            <div>
-              <h2>{titles[phase]}</h2>
-              <p role="status">
-                {waiting && live
-                  ? [
-                      'Funding a temporary Testnet payer and creating three accounts…',
-                      'Sending #41 and #42, then stopping worker A…',
-                      'Worker B is checking receipts and sending the remaining payment…',
-                      'Submitting a fresh transaction and checking all three balances…',
-                      'Simulating an amount change and a recipient change…',
-                    ][phase] || 'Checking Testnet…'
-                  : notes[phase]}
-              </p>
-            </div>
-            <button
-              className="primary"
-              disabled={waiting || !!(live && state?.failure)}
-              onClick={advance}
-            >
-              {waiting ? (
-                <>
-                  <LoaderCircle className="spin" />
-                  Working…
-                </>
-              ) : phase === 5 ? (
-                <>
-                  <RotateCcw />
-                  {live ? 'New session' : 'Restart playback'}
-                </>
-              ) : (
-                <>
-                  {labels[phase]}
-                  <ArrowRight />
-                </>
+                Source &amp; setup <ArrowUpRight />
+              </a>
+              <a
+                href={
+                  explorer + 'contract/' + (run?.contract ?? state?.contract ?? deployment.contract)
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                Contract {shrink(run?.contract ?? state?.contract ?? deployment.contract)}
+                <ArrowUpRight />
+              </a>
+              {run && (
+                <a href={explorer + 'account/' + run.payer} target="_blank" rel="noreferrer">
+                  Payer {shrink(run.payer)}
+                  <ArrowUpRight />
+                </a>
               )}
-            </button>
-          </div>
-        </section>
-        <div className="stats">
-          <div>
-            <small>Recipient credits</small>
-            <strong>
-              {fmt(total)} <em>/ 60 XLM</em>
-            </strong>
-            <div className="progress">
-              <i style={{ width: (total / 60) * 100 + '%' }} />
-            </div>
-          </div>
-          <div>
-            <small>Transfers settled</small>
-            <strong>
-              {paid} <em>/ 3</em>
-            </strong>
-            <p>
-              {phase === 2
-                ? 'One reply missing'
-                : phase >= 3
-                  ? 'All jobs credited'
-                  : 'Waiting for worker A'}
-            </p>
-          </div>
-          <div>
-            <small>Duplicate credits</small>
-            <strong className="green">
-              {fmt(credits.reduce((n, v, i) => n + Math.max(v - unit(jobs[i].amount), 0), 0))}{' '}
-              <em>XLM</em>
-            </strong>
-            <p>{phase >= 4 ? 'Replay checked' : 'Across this batch'}</p>
-          </div>
-          <div>
-            <small>Payout fees</small>
-            <strong>
-              {fmt(unit(String(fees)))} <em>XLM</em>
-            </strong>
-            <p>Excludes setup</p>
-          </div>
-        </div>
-        <div className="columns">
-          <div className="panel batch">
-            <div className="title">
-              <h3>Contributor payouts</h3>
+              {!standalone && !live && (
+                <button
+                  className="link"
+                  disabled={!state || waiting}
+                  onClick={() => command('verify-saved')}
+                >
+                  <FileText />
+                  {busy === 'verify-saved' ? 'Checking…' : 'Check saved evidence'}
+                </button>
+              )}
+              {!standalone && (!live || (phase === 5 && !state?.failure)) && (
+                <button
+                  className="link"
+                  disabled={!state || waiting}
+                  onClick={() => command(live ? 'verify-current' : 'verify')}
+                >
+                  <ShieldCheck />
+                  {busy === 'verify' || busy === 'verify-current'
+                    ? 'Verifying…'
+                    : live
+                      ? 'Verify this run'
+                      : 'Verify on Testnet'}
+                </button>
+              )}
               <button
                 className="link"
                 disabled={!run}
-                onClick={() =>
-                  download(
-                    [
-                      'payout_id,recipient,amount_xlm',
-                      ...jobs.map((j) => [j.id, j.recipient, unit(j.amount)].join(',')),
-                    ].join('\n') + '\n',
-                    'jobs.csv',
-                  )
-                }
+                onClick={() => download(JSON.stringify(run, null, 2), 'retryproof-run.json')}
               >
                 <Download />
-                CSV
+                Evidence JSON
               </button>
             </div>
-            <div className="table">
-              <div className="line head">
-                <small>Job / recipient</small>
-                <small>Owed</small>
-                <small>Worker status</small>
-                <small>Credited</small>
+            {verified && (
+              <div className="verify" role="status">
+                {verified}
               </div>
-              {jobs.map((j, i) => {
-                const status =
-                  phase < 2
-                    ? 'Queued'
-                    : phase === 2
-                      ? ['Confirmed', 'Unknown', 'Queued'][i]
-                      : i < 2
-                        ? 'Recovered'
-                        : 'Confirmed';
-                return (
-                  <button
-                    key={j.id}
-                    className={'line row ' + (selected === i ? 'chosen' : '')}
-                    onClick={() => select(i)}
-                    aria-pressed={selected === i}
-                  >
-                    <div className="job">
-                      <b>#{41 + i}</b>
-                      <code>{shrink(j.recipient)}</code>
-                    </div>
-                    <b>
-                      {unit(j.amount)} <em>XLM</em>
-                    </b>
-                    <span className={'badge ' + status}>
-                      {status === 'Unknown' ? (
-                        <TriangleAlert />
-                      ) : status === 'Queued' ? (
-                        <Pause />
-                      ) : (
-                        <CircleCheck />
-                      )}
-                      {status}
-                    </span>
-                    <b>
-                      {credits[i] ?? 0} <em>XLM</em>
-                    </b>
-                  </button>
-                );
-              })}
-              {!run && <p className="empty">Start a live run to generate the three payout IDs.</p>}
-            </div>
-            <p className="hint">
-              {phase === 2
-                ? 'The demo recorded #42 settling. Worker A stopped before passing along its confirmation.'
-                : 'Select a job to inspect its receipt and transaction evidence.'}
-            </p>
-          </div>
-          <div className="panel details">
-            <div className="title">
-              <h3>Receipt {job ? '#' + (41 + selected) : ''}</h3>
-              <FileText />
-            </div>
-            {job ? (
-              <>
-                <Code name="Payout ID" value={job.id} />
-                <Code name="Recipient" value={job.recipient} />
-                {proof ? (
-                  <Tx tx={proof} name="Original transfer" />
-                ) : (
-                  <p className="hint">No settlement yet</p>
-                )}
-                {phase >= 4 && selected === 1 && run?.replay?.proof && (
-                  <Tx tx={run.replay.proof} name="Replay · 0 XLM moved" />
-                )}
-                {phase === 5 && selected === 1 && (
-                  <p className="conflict">Amount and recipient changes rejected in simulation.</p>
-                )}
-              </>
-            ) : (
-              <p className="empty">No job selected</p>
             )}
-          </div>
-        </div>
-        <div className="footer">
-          <a
-            href="https://github.com/RafalW3bCraft/RetryProof#how-to-run"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Source &amp; setup <ArrowUpRight />
-          </a>
-          <a
-            href={
-              explorer + 'contract/' + (run?.contract ?? state?.contract ?? deployment.contract)
-            }
-            target="_blank"
-            rel="noreferrer"
-          >
-            Contract {shrink(run?.contract ?? state?.contract ?? deployment.contract)}
-            <ArrowUpRight />
-          </a>
-          {run && (
-            <a href={explorer + 'account/' + run.payer} target="_blank" rel="noreferrer">
-              Payer {shrink(run.payer)}
-              <ArrowUpRight />
-            </a>
-          )}
-          {!standalone && !live && (
-            <button
-              className="link"
-              disabled={!state || waiting}
-              onClick={() => command('verify-saved')}
-            >
-              <FileText />
-              {busy === 'verify-saved' ? 'Checking…' : 'Check saved evidence'}
-            </button>
-          )}
-          {!standalone && (!live || (phase === 5 && !state?.failure)) && (
-            <button
-              className="link"
-              disabled={!state || waiting}
-              onClick={() => command(live ? 'verify-current' : 'verify')}
-            >
-              <ShieldCheck />
-              {busy === 'verify' || busy === 'verify-current'
-                ? 'Verifying…'
-                : live
-                  ? 'Verify this run'
-                  : 'Verify on Testnet'}
-            </button>
-          )}
-          <button
-            className="link"
-            disabled={!run}
-            onClick={() => download(JSON.stringify(run, null, 2), 'retryproof-run.json')}
-          >
-            <Download />
-            Evidence JSON
-          </button>
-        </div>
-        {verified && (
-          <div className="verify" role="status">
-            {verified}
-          </div>
+          </>
         )}
       </main>
     </>
