@@ -1,6 +1,6 @@
 {
   "name": "retryproof",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,6 +14,7 @@
     "deploy": "node src/cli.ts deploy",
     "testnet": "node src/cli.ts run",
     "verify": "node src/cli.ts verify",
+    "verify:offline": "node src/cli.ts verify --offline",
     "build": "npm run check && node src/build.ts",
     "batch": "node src/batch.ts"
   },

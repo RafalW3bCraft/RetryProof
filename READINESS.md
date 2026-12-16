@@ -11,7 +11,7 @@ RetryProof is a Stellar Testnet demonstration for developers managing repeated c
 | Working product | In each recorded run, 60 Testnet XLM reached three accounts. A fourth invocation returned the original receipt with no second transfer. Account setup and fees are reported separately. |
 | Innovation | A stable business ID survives a freshly signed envelope and a worker restart without a shared history database. The same receipt binds the original recipient and amount. |
 | Market fit | SDK and payment application issue reports linked from the README document the problem. Customer adoption and willingness to pay remain untested. |
-| Code quality | Eight Soroban tests and fifteen Node tests. Browser smoke tests cover playback and an optional live run. The dependency audit for this revision found no known npm advisories. This is not a security audit. |
+| Code quality | Eight Soroban tests and twenty-two Node tests. Browser smoke tests cover playback and an optional live run. The dependency audit for this revision found no known npm advisories. This is not a security audit. |
 | Honest demonstration | Worker A exits deliberately. The observer retains the response and worker B gets no checkpoint. Conflict tests are RPC simulations. Public playback reads a captured run. Only the local runner initiates Testnet transactions. |
 
 ## Changes after the first runs
@@ -19,6 +19,13 @@ RetryProof is a Stellar Testnet demonstration for developers managing repeated c
 - The verifier now rejects partial RPC history as incomplete and checks recovered rows, ledger order, signed envelopes and original receipts.
 - A client that observes an empty slot can lose a race before settlement. The client now classifies an identical successful no-transfer invocation as a replay. Inconsistent token and receipt event counts stop the run.
 - The CLI checks for malformed IDs before encoding and requires a pinned payer before sending. The attempt journal is flushed before broadcasting. The dashboard only accepts same-origin commands with the current session identifier.
+
+## Follow-up verification
+
+- The signed payment arguments and the exact transfer and receipt event payloads are checked against the job. An unrelated payment with the same event names cannot pass. The replay must have zero contract events.
+- The saved-evidence check validates the seven envelopes and cross-checks the event list against transaction metadata without calling an RPC. Live confirmation stays separate. A final button verifies the current session instead of silently falling back to the demo.
+- The narrated walkthrough includes subtitles and an HTML transcript. The interactive demo remains read-only on GitHub Pages. Complete a live session locally for independent confirmation.
+- The negative tests cover substituted envelopes, changed fees, missing captures, reordered ledger evidence, mismatched payment events, altered checkpoint balances and incorrect simulation outcomes. No contract change or redeployment was needed.
 
 ## Production blockers
 

@@ -1,5 +1,7 @@
 # RetryProof · Stellar Hacks Full Orbit
 
+[Watch with narration and English captions](https://rafalw3bcraft.github.io/RetryProof/watch.html) · [Try the interactive replay](https://rafalw3bcraft.github.io/RetryProof/)
+
 ## Short description
 
 When a payout worker stops mid-batch, its replacement has to decide whether sending again will pay someone twice. RetryProof lets a replacement worker recover a Stellar payout batch from its original CSV and publicly readable Soroban receipts.
@@ -15,6 +17,10 @@ When a payout worker stops mid-batch, its replacement has to decide whether send
 | 50–60 s | Open the evidence JSON and show the live verification command. | Both the original and replay return the receipt from ledger 6280435. |
 
 The recorded walkthrough uses actual Testnet data. To reproduce independently, start the local app and choose Live run. The staged interruption is an intentional process exit between rows. No customer accounts, funds or external approvals are involved.
+
+## Verify the result
+
+After `npm ci`, run `npm run verify:offline` to check the saved demonstration without RPC. Then run `npm run verify` for current network confirmation. If the original history has expired, launch `npm run demo`, select **Live run**, finish all five stages and choose **Verify this run**. The dashboard labels each source of evidence separately.
 
 ## Technical contribution
 

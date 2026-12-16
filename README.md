@@ -4,7 +4,11 @@
 
 Built for Stellar Hacks Full Orbit, December 2026. Testnet only. This prototype has no production audit.
 
-[Public repository](https://github.com/RafalW3bCraft/RetryProof) · [60-second walkthrough](HACKATHON.md) · [Readiness and limitations](READINESS.md)
+[Watch the narrated demo](https://rafalw3bcraft.github.io/RetryProof/watch.html) · [Try the replay](https://rafalw3bcraft.github.io/RetryProof/) · [Judge guide](HACKATHON.md) · [Readiness and limitations](READINESS.md)
+
+## Who uses it
+
+A bounty maintainer can hand an unfinished payout file to a replacement worker. The two workers share the original payment IDs, the authorized payer and the deployment. They can reconcile the batch without sharing a worker checkpoint. Each recipient can check the receipt using the public payer and payment ID.
 
 ## How to run
 
@@ -17,9 +21,11 @@ npm ci && npm run demo
 Open [http://127.0.0.1:4173](http://127.0.0.1:4173). No wallet, credentials, Rust installation or environment variables are required for the demo. Set `PORT` if necessary. The interface binds only to the loopback address. The standalone HTML in [docs](docs/index.html) is read-only playback.
 
 1. **Recorded run** opens at the interruption. Click **Resume with worker B**, then **Retry payment #42**, then **Test changed terms**. Select any row for its receipt, or download the public evidence and CSV. These controls replay data captured on December 16.
-2. **Verify on Testnet** checks that recorded run against Stellar RPC. This is a read-only network operation. If a hash falls outside RPC history, verification reports a partial result and exits with an error. The offline checks remain available.
-3. **Live run** creates a fresh, disposable payer using Friendbot. Follow the buttons through setup, interruption, recovery, replay and conflict. Wait for each ledger to close. Funding and remote calls may take a few minutes. The lost handoff is staged. The Testnet transfers, extra signed transaction and conflict simulations are real.
-4. For a fresh run without the UI, run `npm run testnet`, then `npm run verify -- .retryproof/run.json`. The first command generates fresh IDs and recipients every time. Use the batch runner below to resume an existing manifest.
+2. **Check saved evidence** works locally after installation, even when RPC history expires. It checks all seven signed envelopes, the WASM and native asset, account setup, payment arguments, receipts and token events against the bundled packet. This checks internal consistency. A saved packet by itself cannot establish ledger inclusion.
+3. **Verify on Testnet** checks that recorded run against Stellar RPC. This is a read-only network operation. If a hash falls outside RPC history, verification reports a partial result and exits with an error. The offline checks remain available.
+4. **Live run** creates a fresh, disposable payer using Friendbot. Follow the buttons through setup, interruption, recovery, replay and conflict. Wait for each ledger to close. Funding and remote calls may take a few minutes. The lost handoff is staged. The Testnet transfers, extra signed transaction and conflict simulations are real.
+   Choose **Verify this run** after the final simulation to check the four transactions from that session against RPC.
+5. For a fresh run without the UI, run `npm run testnet`, then `npm run verify -- .retryproof/run.json`. The first command generates fresh IDs and recipients every time. Use the batch runner below to resume an existing manifest.
 
 ## What happened on Testnet
 
@@ -65,6 +71,7 @@ For a new Testnet batch, supply your own disposable Testnet signer's seed throug
 |---|---|
 | `npm test` | Offline CSV validation, receipt handling, envelope signatures, XDR results, events and replay checks |
 | `npm run build` | Strict TypeScript checks and a standalone React dashboard in `dist/index.html` |
+| `npm run verify:offline` | Verify the bundled example without a network connection after installing dependencies |
 | `npm run verify` | Compare deployed WASM, asset, receipts, signed calls and events with the primary run, then repeat both negative simulations |
 | `npm run verify -- evidence/browser-run.json` | Check the second, UI-driven run |
 | `cargo test --locked --manifest-path contract/Cargo.toml` | Rust tests using the Soroban host and an SDK-registered test asset |
