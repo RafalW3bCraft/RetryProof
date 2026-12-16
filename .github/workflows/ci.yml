@@ -28,4 +28,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run verify:offline
       - run: npm run build
+      - run: cmp dist/index.html docs/index.html
